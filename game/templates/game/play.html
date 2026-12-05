@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بازی حدس دما | گرم‌تر یا سردتر؟</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- HTMX CDN برای تعامل بدون ریلود صفحه -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- کارت اصلی بازی -->
+    <div id="game-container" class="max-w-2xl w-full bg-slate-800 rounded-2xl shadow-2xl p-6 border border-slate-700">
+        
+        <!-- هدر و امتیاز -->
+        <div class="flex justify-between items-center mb-8 border-b border-slate-700 pb-4">
+            <h1 class="text-2xl font-bold text-amber-400">🌡️ گرم‌تر یا سردتر؟</h1>
+            <div class="bg-amber-500/20 text-amber-300 font-bold px-4 py-2 rounded-lg border border-amber-500/30">
+                امتیاز فعلی: <span class="text-xl">{{ score }}</span>
+            </div>
+        </div>
+
+        <!-- پیام راهنما یا نتیجه حدس -->
+        {% if message %}
+        <div class="mb-6 p-4 rounded-xl text-center font-semibold {% if game_over %}bg-red-500/20 text-red-300 border border-red-500/30{% else %}bg-green-500/20 text-green-300 border border-green-500/30{% endif %}">
+            {{ message }}
+        </div>
+        {% endif %}
+
+        {% if game_over %}
+        <!-- صفحه پایان بازی -->
+        <div class="text-center py-8">
+            <h2 class="text-3xl font-extrabold text-red-400 mb-4">باختی! 😞</h2>
+            <p class="text-lg text-slate-300 mb-6">امتیاز نهایی شما: <span class="font-bold text-amber-400">{{ score }}</span></p>
+            <a href="{% url 'start_game' %}" class="inline-block bg-amber-500 hover:bg-amber-600 text-slate-900 font-extrabold px-8 py-3 rounded-xl transition duration-200 shadow-lg hover:shadow-amber-500/50">
+                شروع بازی جدید 🔄
+            </a>
+        </div>
+        {% else %}
+        <!-- کارت مقایسه دو شهر -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+            
+            <!-- شهر پایه (معلوم) -->
+            <div class="bg-slate-700/50 p-6 rounded-xl border border-slate-600 text-center">
+                <span class="text-xs font-medium text-slate-400">شهر پایه</span>
+                <h3 class="text-2xl font-bold text-white mt-1 mb-2">{{ city1.name }}</h3>
+                <div class="text-4xl font-extrabold text-amber-400 my-2">
+                    {{ temp1 }}°C
+                </div>
+            </div>
+
+            <!-- شهر هدف (حدس‌زدنی) -->
+            <div class="bg-slate-700/50 p-6 rounded-xl border border-slate-600 text-center">
+                <span class="text-xs font-medium text-slate-400">شهر بعدی</span>
+                <h3 class="text-2xl font-bold text-white mt-1 mb-2">{{ city2.name }}</h3>
+                <div class="text-4xl font-extrabold text-slate-400 my-2">
+                    ❓°C
+                </div>
+                <p class="text-sm text-slate-300">دمای این شهر نسبت به {{ city1.name }} چطوره؟</p>
+            </div>
+
+        </div>
+
+        <!-- فرم دکمه‌های حدس -->
+        <form method="post" action="{% url 'play_game' %}" class="mt-8 grid grid-cols-2 gap-4">
+            {% csrf_token %}
+            <button type="submit" name="guess" value="higher" class="bg-red-500 hover:bg-red-600 text-white font-bold py-4 rounded-xl transition duration-200 flex items-center justify-center gap-2 shadow-lg hover:shadow-red-500/30">
+                <span>🔥 گرم‌تره (Higher)</span>
+            </button>
+            <button type="submit" name="guess" value="lower" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 rounded-xl transition duration-200 flex items-center justify-center gap-2 shadow-lg hover:shadow-blue-500/30">
+                <span>❄️ سردتره (Lower)</span>
+            </button>
+        </form>
+        {% endif %}
+
+    </div>
+
+</body>
+</html>
